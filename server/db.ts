@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, blogPosts, streamerApplications, agencyMetrics, notificationLogs, BlogPost, StreamerApplication, AgencyMetric } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,93 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Blog post queries
+export async function getBlogPosts(limit?: number, offset?: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const query = db.select().from(blogPosts).where(eq(blogPosts.published, true)).orderBy(desc(blogPosts.createdAt));
+  if (limit) query.limit(limit);
+  if (offset) query.offset(offset);
+  return query;
+}
+
+export async function getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createBlogPost(post: typeof blogPosts.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(blogPosts).values(post);
+}
+
+export async function updateBlogPost(id: number, updates: Partial<typeof blogPosts.$inferInsert>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(blogPosts).set(updates).where(eq(blogPosts.id, id));
+}
+
+// Streamer application queries
+export async function createStreamerApplication(app: typeof streamerApplications.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(streamerApplications).values(app);
+  return result;
+}
+
+export async function getStreamerApplications(status?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  if (status) {
+    return db.select().from(streamerApplications).where(eq(streamerApplications.status, status as any)).orderBy(desc(streamerApplications.createdAt));
+  }
+  return db.select().from(streamerApplications).orderBy(desc(streamerApplications.createdAt));
+}
+
+export async function getStreamerApplicationById(id: number): Promise<StreamerApplication | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(streamerApplications).where(eq(streamerApplications.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateStreamerApplication(id: number, updates: Partial<typeof streamerApplications.$inferInsert>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(streamerApplications).set(updates).where(eq(streamerApplications.id, id));
+}
+
+// Agency metrics queries
+export async function recordAgencyMetric(metric: typeof agencyMetrics.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(agencyMetrics).values(metric);
+}
+
+export async function getAgencyMetrics(metricName?: string, limit?: number) {
+  const db = await getDb();
+  if (!db) return [];
+  let query: any = db.select().from(agencyMetrics);
+  if (metricName) {
+    query = query.where(eq(agencyMetrics.metricName, metricName));
+  }
+  query = query.orderBy(desc(agencyMetrics.recordedAt));
+  if (limit) query = query.limit(limit);
+  return query;
+}
+
+// Notification log queries
+export async function createNotificationLog(log: typeof notificationLogs.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(notificationLogs).values(log);
+}
+
+export async function getPendingNotifications() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(notificationLogs).where(eq(notificationLogs.sent, false)).orderBy(desc(notificationLogs.createdAt));
+}
