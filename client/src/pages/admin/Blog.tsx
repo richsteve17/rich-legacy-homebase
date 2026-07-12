@@ -10,7 +10,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export default function AdminBlog() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const t = useAdminTranslation();
   const [isCreating, setIsCreating] = useState(false);
   const [formData, setFormData] = useState({
@@ -46,15 +46,21 @@ export default function AdminBlog() {
         excerpt: formData.excerpt,
         content: formData.content,
         category: formData.category || undefined,
-        tags: formData.tags ? formData.tags.split(",").map((t) => t.trim()) : undefined,
+        tags: formData.tags
+          ? formData.tags.split(",").map(t => t.trim())
+          : undefined,
       });
     } catch (error) {
       toast.error(t("blog.error"));
     }
   };
 
+  if (loading) {
+    return null;
+  }
+
   if (user?.role !== "admin") {
-    return <Redirect to="/" />;
+    return <Redirect to="/admin/login" />;
   }
 
   return (
@@ -63,7 +69,9 @@ export default function AdminBlog() {
 
       <div className="container mx-auto px-4 py-20">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-5xl font-display font-bold text-accent">{t("blog.title")}</h1>
+          <h1 className="text-5xl font-display font-bold text-accent">
+            {t("blog.title")}
+          </h1>
           <Button
             onClick={() => setIsCreating(!isCreating)}
             className="bg-accent hover:bg-burnt-ember text-accent-foreground"
@@ -74,7 +82,9 @@ export default function AdminBlog() {
 
         {isCreating && (
           <div className="bg-card p-8 rounded-lg border border-border mb-8">
-            <h2 className="text-2xl font-bold text-accent mb-6">{t("blog.createPost")}</h2>
+            <h2 className="text-2xl font-bold text-accent mb-6">
+              {t("blog.createPost")}
+            </h2>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <label className="block text-foreground font-medium mb-2">
@@ -84,18 +94,24 @@ export default function AdminBlog() {
                   type="text"
                   required
                   value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, title: e.target.value })
+                  }
                   className="bg-background border-border"
                 />
               </div>
 
               <div>
-                <label className="block text-foreground font-medium mb-2">Slug</label>
+                <label className="block text-foreground font-medium mb-2">
+                  Slug
+                </label>
                 <Input
                   type="text"
                   required
                   value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, slug: e.target.value })
+                  }
                   placeholder="url-friendly-slug"
                   className="bg-background border-border"
                 />
@@ -107,7 +123,9 @@ export default function AdminBlog() {
                 </label>
                 <Textarea
                   value={formData.excerpt}
-                  onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, excerpt: e.target.value })
+                  }
                   className="bg-background border-border min-h-20"
                 />
               </div>
@@ -119,7 +137,9 @@ export default function AdminBlog() {
                 <Textarea
                   required
                   value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, content: e.target.value })
+                  }
                   className="bg-background border-border min-h-64"
                 />
               </div>
@@ -132,7 +152,9 @@ export default function AdminBlog() {
                   <Input
                     type="text"
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    onChange={e =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
                     className="bg-background border-border"
                   />
                 </div>
@@ -144,7 +166,9 @@ export default function AdminBlog() {
                   <Input
                     type="text"
                     value={formData.tags}
-                    onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+                    onChange={e =>
+                      setFormData({ ...formData, tags: e.target.value })
+                    }
                     placeholder="tag1, tag2, tag3"
                     className="bg-background border-border"
                   />
@@ -163,7 +187,9 @@ export default function AdminBlog() {
         )}
 
         <div className="bg-card p-8 rounded-lg border border-border">
-          <p className="text-foreground">Blog management interface coming soon...</p>
+          <p className="text-foreground">
+            Blog management interface coming soon...
+          </p>
         </div>
       </div>
     </div>

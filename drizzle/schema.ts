@@ -1,4 +1,14 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean, json } from "drizzle-orm/mysql-core";
+import {
+  int,
+  mysqlEnum,
+  mysqlTable,
+  text,
+  timestamp,
+  varchar,
+  decimal,
+  boolean,
+  json,
+} from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -11,11 +21,9 @@ export const users = mysqlTable("users", {
    * Use this for relations between tables.
    */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
   name: text("name"),
-  email: varchar("email", { length: 320 }),
-  loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -36,7 +44,10 @@ export const blogPosts = mysqlTable("blog_posts", {
   tags: json("tags"),
   published: boolean("published").default(false).notNull(),
   views: int("views").default(0).notNull(),
-  engagementScore: decimal("engagement_score", { precision: 10, scale: 2 }).default("0"),
+  engagementScore: decimal("engagement_score", {
+    precision: 10,
+    scale: 2,
+  }).default("0"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });
@@ -53,7 +64,9 @@ export const streamerApplications = mysqlTable("streamer_applications", {
   followers: int("followers"),
   experience: text("experience"),
   motivation: text("motivation"),
-  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"])
+    .default("pending")
+    .notNull(),
   notes: text("notes"),
   reviewedBy: int("reviewed_by"),
   reviewedAt: timestamp("reviewed_at"),
@@ -62,7 +75,8 @@ export const streamerApplications = mysqlTable("streamer_applications", {
 });
 
 export type StreamerApplication = typeof streamerApplications.$inferSelect;
-export type InsertStreamerApplication = typeof streamerApplications.$inferInsert;
+export type InsertStreamerApplication =
+  typeof streamerApplications.$inferInsert;
 
 export const agencyMetrics = mysqlTable("agency_metrics", {
   id: int("id").autoincrement().primaryKey(),
