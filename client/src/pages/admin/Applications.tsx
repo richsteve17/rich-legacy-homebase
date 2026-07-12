@@ -9,7 +9,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export default function AdminApplications() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const t = useAdminTranslation();
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>();
 
@@ -24,8 +24,12 @@ export default function AdminApplications() {
     },
   });
 
+  if (loading) {
+    return null;
+  }
+
   if (user?.role !== "admin") {
-    return <Redirect to="/" />;
+    return <Redirect to="/admin/login" />;
   }
 
   return (
@@ -82,13 +86,20 @@ export default function AdminApplications() {
 
         <div className="space-y-4">
           {!applications || applications.length === 0 ? (
-            <div className="text-center text-foreground py-12">No applications found</div>
+            <div className="text-center text-foreground py-12">
+              No applications found
+            </div>
           ) : (
             applications.map((app: any) => (
-              <div key={app.id} className="bg-card p-6 rounded-lg border border-border">
+              <div
+                key={app.id}
+                className="bg-card p-6 rounded-lg border border-border"
+              >
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <h3 className="text-xl font-bold text-accent">{app.name}</h3>
+                    <h3 className="text-xl font-bold text-accent">
+                      {app.name}
+                    </h3>
                     <p className="text-foreground">{app.email}</p>
                     <p className="text-muted-foreground text-sm">
                       {app.platform} - @{app.platformHandle}
@@ -112,10 +123,12 @@ export default function AdminApplications() {
                     <strong>Followers:</strong> {app.followers || "N/A"}
                   </p>
                   <p>
-                    <strong>Experience:</strong> {app.experience || "Not provided"}
+                    <strong>Experience:</strong>{" "}
+                    {app.experience || "Not provided"}
                   </p>
                   <p>
-                    <strong>Motivation:</strong> {app.motivation || "Not provided"}
+                    <strong>Motivation:</strong>{" "}
+                    {app.motivation || "Not provided"}
                   </p>
                   <p className="text-muted-foreground text-sm">
                     Submitted: {format(new Date(app.createdAt), "MMM d, yyyy")}

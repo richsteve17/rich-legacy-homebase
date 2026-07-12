@@ -9,7 +9,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export default function AdminMetrics() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const t = useAdminTranslation();
   const [isAdding, setIsAdding] = useState(false);
   const [formData, setFormData] = useState({
@@ -49,8 +49,12 @@ export default function AdminMetrics() {
     }
   };
 
+  if (loading) {
+    return null;
+  }
+
   if (user?.role !== "admin") {
-    return <Redirect to="/" />;
+    return <Redirect to="/admin/login" />;
   }
 
   return (
@@ -59,7 +63,9 @@ export default function AdminMetrics() {
 
       <div className="container mx-auto px-4 py-20">
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-5xl font-display font-bold text-accent">{t("metrics.title")}</h1>
+          <h1 className="text-5xl font-display font-bold text-accent">
+            {t("metrics.title")}
+          </h1>
           <Button
             onClick={() => setIsAdding(!isAdding)}
             className="bg-accent hover:bg-burnt-ember text-accent-foreground"
@@ -70,7 +76,9 @@ export default function AdminMetrics() {
 
         {isAdding && (
           <div className="bg-card p-8 rounded-lg border border-border mb-8">
-            <h2 className="text-2xl font-bold text-accent mb-6">{t("metrics.addMetric")}</h2>
+            <h2 className="text-2xl font-bold text-accent mb-6">
+              {t("metrics.addMetric")}
+            </h2>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <label className="block text-foreground font-medium mb-2">
@@ -80,7 +88,9 @@ export default function AdminMetrics() {
                   type="text"
                   required
                   value={formData.metricName}
-                  onChange={(e) => setFormData({ ...formData, metricName: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, metricName: e.target.value })
+                  }
                   placeholder="e.g., Total Followers, Monthly Revenue"
                   className="bg-background border-border"
                 />
@@ -95,7 +105,9 @@ export default function AdminMetrics() {
                   required
                   step="0.01"
                   value={formData.value}
-                  onChange={(e) => setFormData({ ...formData, value: e.target.value })}
+                  onChange={e =>
+                    setFormData({ ...formData, value: e.target.value })
+                  }
                   className="bg-background border-border"
                 />
               </div>
@@ -108,7 +120,9 @@ export default function AdminMetrics() {
                   <Input
                     type="text"
                     value={formData.period}
-                    onChange={(e) => setFormData({ ...formData, period: e.target.value })}
+                    onChange={e =>
+                      setFormData({ ...formData, period: e.target.value })
+                    }
                     placeholder="e.g., January 2024"
                     className="bg-background border-border"
                   />
@@ -121,7 +135,9 @@ export default function AdminMetrics() {
                   <Input
                     type="text"
                     value={formData.source}
-                    onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                    onChange={e =>
+                      setFormData({ ...formData, source: e.target.value })
+                    }
                     placeholder="e.g., Sugo"
                     className="bg-background border-border"
                   />
@@ -156,7 +172,9 @@ export default function AdminMetrics() {
                       {metric.source && `Source: ${metric.source}`}
                     </p>
                   </div>
-                  <p className="text-2xl font-bold text-accent">{metric.value}</p>
+                  <p className="text-2xl font-bold text-accent">
+                    {metric.value}
+                  </p>
                 </div>
               ))}
             </div>

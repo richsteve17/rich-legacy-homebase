@@ -13,6 +13,7 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import AdminApplications from "./pages/admin/Applications";
 import AdminBlog from "./pages/admin/Blog";
 import AdminMetrics from "./pages/admin/Metrics";
+import AdminLogin from "./pages/admin/Login";
 
 function Router() {
   return (
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/blog" component={Blog} />
       <Route path="/blog/:slug" component={BlogPost} />
       <Route path="/apply" component={Apply} />
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/applications" component={AdminApplications} />
       <Route path="/admin/blog" component={AdminBlog} />

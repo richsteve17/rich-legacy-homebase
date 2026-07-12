@@ -1,7 +1,18 @@
 import { eq, desc, and, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, blogPosts, streamerApplications, agencyMetrics, notificationLogs, BlogPost, StreamerApplication, AgencyMetric } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import {
+  InsertUser,
+  users,
+  blogPosts,
+  streamerApplications,
+  agencyMetrics,
+  notificationLogs,
+  BlogPost,
+  StreamerApplication,
+  AgencyMetric,
+  User,
+} from "../drizzle/schema";
+import { hashPassword } from "./_core/password";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -18,91 +29,96 @@ export async function getDb() {
   return _db;
 }
 
-export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
-  }
-
-  const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot upsert user: database not available");
-    return;
-  }
-
-  try {
-    const values: InsertUser = {
-      openId: user.openId,
-    };
-    const updateSet: Record<string, unknown> = {};
-
-    const textFields = ["name", "email", "loginMethod"] as const;
-    type TextField = (typeof textFields)[number];
-
-    const assignNullable = (field: TextField) => {
-      const value = user[field];
-      if (value === undefined) return;
-      const normalized = value ?? null;
-      values[field] = normalized;
-      updateSet[field] = normalized;
-    };
-
-    textFields.forEach(assignNullable);
-
-    if (user.lastSignedIn !== undefined) {
-      values.lastSignedIn = user.lastSignedIn;
-      updateSet.lastSignedIn = user.lastSignedIn;
-    }
-    if (user.role !== undefined) {
-      values.role = user.role;
-      updateSet.role = user.role;
-    } else if (user.openId === ENV.ownerOpenId) {
-      values.role = 'admin';
-      updateSet.role = 'admin';
-    }
-
-    if (!values.lastSignedIn) {
-      values.lastSignedIn = new Date();
-    }
-
-    if (Object.keys(updateSet).length === 0) {
-      updateSet.lastSignedIn = new Date();
-    }
-
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
-      set: updateSet,
-    });
-  } catch (error) {
-    console.error("[Database] Failed to upsert user:", error);
-    throw error;
-  }
-}
-
-export async function getUserByOpenId(openId: string) {
+export async function getUserById(id: number): Promise<User | undefined> {
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot get user: database not available");
     return undefined;
   }
 
-  const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserByEmail(email: string): Promise<User | undefined> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return undefined;
+  }
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createUser(user: InsertUser): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create user: database not available");
+    return;
+  }
+
+  await db.insert(users).values(user);
+}
+
+export async function touchLastSignedIn(id: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(users)
+    .set({ lastSignedIn: new Date() })
+    .where(eq(users.id, id));
+}
+
+/**
+ * Seeds a single admin account from ADMIN_EMAIL/ADMIN_PASSWORD on first boot,
+ * so the app has a usable login without any external auth provider.
+ */
+export async function ensureAdminSeeded(): Promise<void> {
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!email || !password) return;
+
+  const existing = await getUserByEmail(email);
+  if (existing) return;
+
+  const passwordHash = await hashPassword(password);
+  await createUser({ email, passwordHash, name: "Admin", role: "admin" });
+  console.log(`[Auth] Seeded admin account for ${email}`);
 }
 
 // Blog post queries
 export async function getBlogPosts(limit?: number, offset?: number) {
   const db = await getDb();
   if (!db) return [];
-  const query = db.select().from(blogPosts).where(eq(blogPosts.published, true)).orderBy(desc(blogPosts.createdAt));
+  const query = db
+    .select()
+    .from(blogPosts)
+    .where(eq(blogPosts.published, true))
+    .orderBy(desc(blogPosts.createdAt));
   if (limit) query.limit(limit);
   if (offset) query.offset(offset);
   return query;
 }
 
-export async function getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+export async function getBlogPostBySlug(
+  slug: string
+): Promise<BlogPost | undefined> {
   const db = await getDb();
   if (!db) return undefined;
-  const result = await db.select().from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1);
+  const result = await db
+    .select()
+    .from(blogPosts)
+    .where(eq(blogPosts.slug, slug))
+    .limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
 
@@ -112,14 +128,19 @@ export async function createBlogPost(post: typeof blogPosts.$inferInsert) {
   await db.insert(blogPosts).values(post);
 }
 
-export async function updateBlogPost(id: number, updates: Partial<typeof blogPosts.$inferInsert>) {
+export async function updateBlogPost(
+  id: number,
+  updates: Partial<typeof blogPosts.$inferInsert>
+) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.update(blogPosts).set(updates).where(eq(blogPosts.id, id));
 }
 
 // Streamer application queries
-export async function createStreamerApplication(app: typeof streamerApplications.$inferInsert) {
+export async function createStreamerApplication(
+  app: typeof streamerApplications.$inferInsert
+) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const result = await db.insert(streamerApplications).values(app);
@@ -130,26 +151,47 @@ export async function getStreamerApplications(status?: string) {
   const db = await getDb();
   if (!db) return [];
   if (status) {
-    return db.select().from(streamerApplications).where(eq(streamerApplications.status, status as any)).orderBy(desc(streamerApplications.createdAt));
+    return db
+      .select()
+      .from(streamerApplications)
+      .where(eq(streamerApplications.status, status as any))
+      .orderBy(desc(streamerApplications.createdAt));
   }
-  return db.select().from(streamerApplications).orderBy(desc(streamerApplications.createdAt));
+  return db
+    .select()
+    .from(streamerApplications)
+    .orderBy(desc(streamerApplications.createdAt));
 }
 
-export async function getStreamerApplicationById(id: number): Promise<StreamerApplication | undefined> {
+export async function getStreamerApplicationById(
+  id: number
+): Promise<StreamerApplication | undefined> {
   const db = await getDb();
   if (!db) return undefined;
-  const result = await db.select().from(streamerApplications).where(eq(streamerApplications.id, id)).limit(1);
+  const result = await db
+    .select()
+    .from(streamerApplications)
+    .where(eq(streamerApplications.id, id))
+    .limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
 
-export async function updateStreamerApplication(id: number, updates: Partial<typeof streamerApplications.$inferInsert>) {
+export async function updateStreamerApplication(
+  id: number,
+  updates: Partial<typeof streamerApplications.$inferInsert>
+) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  await db.update(streamerApplications).set(updates).where(eq(streamerApplications.id, id));
+  await db
+    .update(streamerApplications)
+    .set(updates)
+    .where(eq(streamerApplications.id, id));
 }
 
 // Agency metrics queries
-export async function recordAgencyMetric(metric: typeof agencyMetrics.$inferInsert) {
+export async function recordAgencyMetric(
+  metric: typeof agencyMetrics.$inferInsert
+) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.insert(agencyMetrics).values(metric);
@@ -168,7 +210,9 @@ export async function getAgencyMetrics(metricName?: string, limit?: number) {
 }
 
 // Notification log queries
-export async function createNotificationLog(log: typeof notificationLogs.$inferInsert) {
+export async function createNotificationLog(
+  log: typeof notificationLogs.$inferInsert
+) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   await db.insert(notificationLogs).values(log);
@@ -177,5 +221,9 @@ export async function createNotificationLog(log: typeof notificationLogs.$inferI
 export async function getPendingNotifications() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(notificationLogs).where(eq(notificationLogs.sent, false)).orderBy(desc(notificationLogs.createdAt));
+  return db
+    .select()
+    .from(notificationLogs)
+    .where(eq(notificationLogs.sent, false))
+    .orderBy(desc(notificationLogs.createdAt));
 }
