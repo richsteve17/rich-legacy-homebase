@@ -1,10 +1,16 @@
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import { TRPCError } from "@trpc/server";
+import { nanoid } from "nanoid";
 import { getSessionCookieOptions } from "./_core/cookies";
-import { verifyPassword } from "./_core/password";
+import { hashPassword, verifyPassword } from "./_core/password";
 import { sdk } from "./_core/sdk";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import {
+  publicProcedure,
+  protectedProcedure,
+  adminProcedure,
+  router,
+} from "./_core/trpc";
 import {
   getBlogPosts,
   getBlogPostBySlug,
@@ -18,6 +24,14 @@ import {
   recordAgencyMetric,
   createNotificationLog,
   getUserByEmail,
+  createUser,
+  getStreamerUsers,
+  updateUserPassword,
+  createFamilyPost,
+  getFamilyPosts,
+  createSupportRequest,
+  getSupportRequests,
+  resolveSupportRequest,
 } from "./db";
 import { z } from "zod";
 
@@ -55,6 +69,28 @@ export const appRouter = router({
           maxAge: ONE_YEAR_MS,
         });
 
+        return { success: true, role: user.role } as const;
+      }),
+    changePassword: protectedProcedure
+      .input(
+        z.object({
+          currentPassword: z.string().min(1),
+          newPassword: z.string().min(8),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        const valid = await verifyPassword(
+          input.currentPassword,
+          ctx.user.passwordHash
+        );
+        if (!valid) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Current password is incorrect",
+          });
+        }
+        const passwordHash = await hashPassword(input.newPassword);
+        await updateUserPassword(ctx.user.id, passwordHash);
         return { success: true } as const;
       }),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -237,6 +273,97 @@ export const appRouter = router({
         });
         return { success: true };
       }),
+  }),
+
+  // Family wall, support requests, and streamer roster management.
+  // "Family" here means any logged-in account — admin or streamer.
+  family: router({
+    posts: router({
+      list: protectedProcedure.query(async () => {
+        return await getFamilyPosts();
+      }),
+
+      create: adminProcedure
+        .input(
+          z.object({
+            title: z.string().max(255).optional(),
+            content: z.string().min(1),
+          })
+        )
+        .mutation(async ({ input, ctx }) => {
+          await createFamilyPost({
+            authorId: ctx.user.id,
+            title: input.title,
+            content: input.content,
+          });
+          return { success: true } as const;
+        }),
+    }),
+
+    support: router({
+      submit: protectedProcedure
+        .input(z.object({ message: z.string().min(1).max(2000) }))
+        .mutation(async ({ input, ctx }) => {
+          await createSupportRequest({
+            streamerId: ctx.user.id,
+            message: input.message,
+            status: "open",
+          });
+          return { success: true } as const;
+        }),
+
+      list: adminProcedure
+        .input(
+          z
+            .object({ status: z.enum(["open", "resolved"]).optional() })
+            .optional()
+        )
+        .query(async ({ input }) => {
+          return await getSupportRequests(input?.status);
+        }),
+
+      resolve: adminProcedure
+        .input(z.object({ id: z.number() }))
+        .mutation(async ({ input, ctx }) => {
+          await resolveSupportRequest(input.id, ctx.user.id);
+          return { success: true } as const;
+        }),
+    }),
+
+    streamers: router({
+      list: adminProcedure.query(async () => {
+        const streamers = await getStreamerUsers();
+        return streamers.map(({ passwordHash, ...safe }) => safe);
+      }),
+
+      invite: adminProcedure
+        .input(
+          z.object({
+            name: z.string().min(1),
+            email: z.string().email(),
+          })
+        )
+        .mutation(async ({ input }) => {
+          const existing = await getUserByEmail(input.email);
+          if (existing) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message: "An account with this email already exists",
+            });
+          }
+
+          const tempPassword = nanoid(10);
+          const passwordHash = await hashPassword(tempPassword);
+          await createUser({
+            email: input.email,
+            passwordHash,
+            name: input.name,
+            role: "streamer",
+          });
+
+          return { email: input.email, tempPassword } as const;
+        }),
+    }),
   }),
 });
 

@@ -9,10 +9,11 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
 
   const loginMutation = trpc.auth.login.useMutation({
-    onSuccess: () => {
-      // Hard navigation so the dashboard mounts with a fresh auth query
+    onSuccess: data => {
+      // Hard navigation so the destination mounts with a fresh auth query
       // instead of racing a stale cached "logged out" result.
-      window.location.href = "/admin/dashboard";
+      window.location.href =
+        data.role === "streamer" ? "/family" : "/admin/dashboard";
     },
   });
 
