@@ -14,6 +14,9 @@ import AdminApplications from "./pages/admin/Applications";
 import AdminBlog from "./pages/admin/Blog";
 import AdminMetrics from "./pages/admin/Metrics";
 import AdminLogin from "./pages/admin/Login";
+import AdminFamily from "./pages/admin/Family";
+import AdminStreamers from "./pages/admin/Streamers";
+import FamilyWall from "./pages/family/Wall";
 
 function Router() {
   return (
@@ -22,11 +25,14 @@ function Router() {
       <Route path="/blog" component={Blog} />
       <Route path="/blog/:slug" component={BlogPost} />
       <Route path="/apply" component={Apply} />
+      <Route path="/family" component={FamilyWall} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route path="/admin/applications" component={AdminApplications} />
       <Route path="/admin/blog" component={AdminBlog} />
       <Route path="/admin/metrics" component={AdminMetrics} />
+      <Route path="/admin/family" component={AdminFamily} />
+      <Route path="/admin/streamers" component={AdminStreamers} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

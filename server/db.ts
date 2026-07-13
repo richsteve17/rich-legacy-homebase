@@ -7,10 +7,14 @@ import {
   streamerApplications,
   agencyMetrics,
   notificationLogs,
+  familyPosts,
+  supportRequests,
   BlogPost,
   StreamerApplication,
   AgencyMetric,
   User,
+  FamilyPost,
+  SupportRequest,
 } from "../drizzle/schema";
 import { hashPassword } from "./_core/password";
 
@@ -75,6 +79,27 @@ export async function touchLastSignedIn(id: number): Promise<void> {
     .update(users)
     .set({ lastSignedIn: new Date() })
     .where(eq(users.id, id));
+}
+
+export async function updateUserPassword(
+  id: number,
+  passwordHash: string
+): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ passwordHash }).where(eq(users.id, id));
+}
+
+export async function getStreamerUsers(): Promise<User[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db
+    .select()
+    .from(users)
+    .where(eq(users.role, "streamer"))
+    .orderBy(desc(users.createdAt));
 }
 
 /**
@@ -226,4 +251,60 @@ export async function getPendingNotifications() {
     .from(notificationLogs)
     .where(eq(notificationLogs.sent, false))
     .orderBy(desc(notificationLogs.createdAt));
+}
+
+// Family wall queries
+export async function createFamilyPost(post: typeof familyPosts.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(familyPosts).values(post);
+}
+
+export async function getFamilyPosts(limit = 50): Promise<FamilyPost[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(familyPosts)
+    .orderBy(desc(familyPosts.createdAt))
+    .limit(limit);
+}
+
+// Support request queries
+export async function createSupportRequest(
+  request: typeof supportRequests.$inferInsert
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(supportRequests).values(request);
+}
+
+export async function getSupportRequests(
+  status?: "open" | "resolved"
+): Promise<SupportRequest[]> {
+  const db = await getDb();
+  if (!db) return [];
+  if (status) {
+    return db
+      .select()
+      .from(supportRequests)
+      .where(eq(supportRequests.status, status))
+      .orderBy(desc(supportRequests.createdAt));
+  }
+  return db
+    .select()
+    .from(supportRequests)
+    .orderBy(desc(supportRequests.createdAt));
+}
+
+export async function resolveSupportRequest(
+  id: number,
+  resolvedBy: number
+): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db
+    .update(supportRequests)
+    .set({ status: "resolved", resolvedAt: new Date(), resolvedBy })
+    .where(eq(supportRequests.id, id));
 }

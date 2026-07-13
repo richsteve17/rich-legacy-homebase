@@ -1,6 +1,6 @@
 /**
  * Rich Legacy Translation System
- * 
+ *
  * Structure:
  * - admin: English only (owner/staff communications)
  * - public: Spanish + English (public-facing content)
@@ -104,6 +104,37 @@ export const adminTranslations = {
     success: "Settings saved successfully",
     error: "Failed to save settings",
   },
+  streamers: {
+    title: "Streamers",
+    invite: "Invite Streamer",
+    name: "Name",
+    email: "Email",
+    tempPassword: "Temporary Password",
+    inviteHint:
+      "Share this password with her directly (WhatsApp, in person). She can change it after logging in.",
+    joined: "Joined",
+    lastSignedIn: "Last signed in",
+    never: "Never",
+    noStreamers: "No streamers invited yet",
+    success: "Streamer invited",
+    error: "Failed to invite streamer",
+    emailExists: "An account with this email already exists",
+  },
+  family: {
+    title: "Family Wall",
+    composeTitle: "Post an update",
+    composePlaceholder:
+      "Share an update, a shoutout, anything the family should see...",
+    post: "Post",
+    postSuccess: "Posted to the family wall",
+    postError: "Failed to post",
+    noPosts: "Nothing posted yet",
+    supportInbox: "Support Requests",
+    supportEmpty: "No open requests — all caught up",
+    resolve: "Mark resolved",
+    resolved: "Resolved",
+    resolveSuccess: "Marked as resolved",
+  },
   common: {
     save: "Save",
     cancel: "Cancel",
@@ -139,7 +170,8 @@ export const publicTranslations = {
     },
     about: {
       title: "Who We Are",
-      mission: "We are a loyalty-first crew and agency built around reinvention. The phoenix always comes back hotter.",
+      mission:
+        "We are a loyalty-first crew and agency built around reinvention. The phoenix always comes back hotter.",
       values: "Heat, not hype. Bold moves, receipts, and consistency.",
       community: "Familia + Agencia: community energy + organized execution.",
     },
@@ -174,6 +206,23 @@ export const publicTranslations = {
       approved: "Welcome to the family!",
       rejected: "Application Status",
     },
+    family: {
+      title: "Family Wall",
+      subtitle: "Updates from the family, for the family.",
+      noPosts: "Nothing here yet — check back soon.",
+      needToTalk: "Need to talk?",
+      supportPrompt: "This goes straight to the boss, not a group chat.",
+      supportPlaceholder: "What's going on?",
+      supportSubmit: "Send",
+      supportSuccess: "Sent. Someone will reach out.",
+      supportError: "Couldn't send that — try again?",
+      accountTitle: "Account",
+      currentPassword: "Current password",
+      newPassword: "New password",
+      changePassword: "Change password",
+      passwordSuccess: "Password updated",
+      passwordError: "Couldn't update your password",
+    },
     errors: {
       required: "This field is required",
       invalidEmail: "Please enter a valid email",
@@ -196,13 +245,16 @@ export const publicTranslations = {
     },
     about: {
       title: "Quiénes Somos",
-      mission: "Somos una agencia y crew basados en lealtad construidos alrededor de la reinvención. El fénix siempre vuelve más caliente.",
+      mission:
+        "Somos una agencia y crew basados en lealtad construidos alrededor de la reinvención. El fénix siempre vuelve más caliente.",
       values: "Calor, no hype. Movidas audaces, recibos y consistencia.",
-      community: "Familia + Agencia: energía comunitaria + ejecución organizada.",
+      community:
+        "Familia + Agencia: energía comunitaria + ejecución organizada.",
     },
     blog: {
       title: "Recursos Educativos",
-      subtitle: "Aprende sobre mejores prácticas de agencias y éxito de streamers",
+      subtitle:
+        "Aprende sobre mejores prácticas de agencias y éxito de streamers",
       readMore: "Leer Más",
       published: "Publicado",
       category: "Categoría",
@@ -231,6 +283,23 @@ export const publicTranslations = {
       approved: "Bienvenido a la familia!",
       rejected: "Estado de la Solicitud",
     },
+    family: {
+      title: "Muro de la Familia",
+      subtitle: "Novedades de la familia, para la familia.",
+      noPosts: "Todavía no hay nada aquí — vuelve pronto.",
+      needToTalk: "¿Necesitas hablar?",
+      supportPrompt: "Esto va directo al jefe, no a un chat grupal.",
+      supportPlaceholder: "¿Qué está pasando?",
+      supportSubmit: "Enviar",
+      supportSuccess: "Enviado. Alguien se pondrá en contacto.",
+      supportError: "No se pudo enviar — ¿intentas de nuevo?",
+      accountTitle: "Cuenta",
+      currentPassword: "Contraseña actual",
+      newPassword: "Nueva contraseña",
+      changePassword: "Cambiar contraseña",
+      passwordSuccess: "Contraseña actualizada",
+      passwordError: "No se pudo actualizar tu contraseña",
+    },
     errors: {
       required: "Este campo es requerido",
       invalidEmail: "Por favor ingresa un correo válido",
@@ -256,7 +325,10 @@ export function getAdminTranslation(key: string): string {
 /**
  * Get public translation (supports en/es)
  */
-export function getPublicTranslation(lang: PublicLanguage, key: string): string {
+export function getPublicTranslation(
+  lang: PublicLanguage,
+  key: string
+): string {
   const keys = key.split(".");
   let value: any = publicTranslations[lang];
   for (const k of keys) {

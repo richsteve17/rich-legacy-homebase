@@ -11,6 +11,7 @@ export default function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isAdmin = user?.role === "admin";
+  const isStreamer = user?.role === "streamer";
 
   return (
     <nav className="sticky top-0 z-50 bg-card border-b border-border">
@@ -20,7 +21,9 @@ export default function Navigation() {
           <Link href="/">
             <a className="flex items-center gap-2">
               <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
-                <span className="text-accent-foreground font-bold text-lg">RL</span>
+                <span className="text-accent-foreground font-bold text-lg">
+                  RL
+                </span>
               </div>
               <span className="font-display text-xl font-bold text-accent hidden sm:inline">
                 Rich Legacy
@@ -31,17 +34,32 @@ export default function Navigation() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-6">
             <Link href="/">
-              <a className="text-foreground hover:text-accent transition">{t("nav.home")}</a>
+              <a className="text-foreground hover:text-accent transition">
+                {t("nav.home")}
+              </a>
             </Link>
             <Link href="/blog">
-              <a className="text-foreground hover:text-accent transition">{t("nav.blog")}</a>
+              <a className="text-foreground hover:text-accent transition">
+                {t("nav.blog")}
+              </a>
             </Link>
             <Link href="/apply">
-              <a className="text-foreground hover:text-accent transition">{t("nav.apply")}</a>
+              <a className="text-foreground hover:text-accent transition">
+                {t("nav.apply")}
+              </a>
             </Link>
             {isAdmin && (
               <Link href="/admin/dashboard">
-                <a className="text-foreground hover:text-accent transition">Admin</a>
+                <a className="text-foreground hover:text-accent transition">
+                  Admin
+                </a>
+              </Link>
+            )}
+            {isStreamer && (
+              <Link href="/family">
+                <a className="text-foreground hover:text-accent transition">
+                  {t("family.title")}
+                </a>
               </Link>
             )}
           </div>
@@ -102,7 +120,16 @@ export default function Navigation() {
             </Link>
             {isAdmin && (
               <Link href="/admin/dashboard">
-                <a className="block text-foreground hover:text-accent transition py-2">Admin</a>
+                <a className="block text-foreground hover:text-accent transition py-2">
+                  Admin
+                </a>
+              </Link>
+            )}
+            {isStreamer && (
+              <Link href="/family">
+                <a className="block text-foreground hover:text-accent transition py-2">
+                  {t("family.title")}
+                </a>
               </Link>
             )}
           </div>

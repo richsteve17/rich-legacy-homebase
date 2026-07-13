@@ -24,7 +24,9 @@ export const users = mysqlTable("users", {
   email: varchar("email", { length: 320 }).notNull().unique(),
   passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
   name: text("name"),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "streamer"])
+    .default("user")
+    .notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -32,6 +34,39 @@ export const users = mysqlTable("users", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
+
+/**
+ * Posts to the family wall — the streamer-facing feed. Any logged-in
+ * account (admin or streamer) can read; only admins can post for now.
+ */
+export const familyPosts = mysqlTable("family_posts", {
+  id: int("id").autoincrement().primaryKey(),
+  authorId: int("author_id").notNull(),
+  title: varchar("title", { length: 255 }),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type FamilyPost = typeof familyPosts.$inferSelect;
+export type InsertFamilyPost = typeof familyPosts.$inferInsert;
+
+/**
+ * A direct "I need to talk" line from a streamer to the agency, so it
+ * doesn't get lost in a WhatsApp thread with dozens of unread messages.
+ */
+export const supportRequests = mysqlTable("support_requests", {
+  id: int("id").autoincrement().primaryKey(),
+  streamerId: int("streamer_id").notNull(),
+  message: text("message").notNull(),
+  status: mysqlEnum("status", ["open", "resolved"]).default("open").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  resolvedAt: timestamp("resolved_at"),
+  resolvedBy: int("resolved_by"),
+});
+
+export type SupportRequest = typeof supportRequests.$inferSelect;
+export type InsertSupportRequest = typeof supportRequests.$inferInsert;
 
 export const blogPosts = mysqlTable("blog_posts", {
   id: int("id").autoincrement().primaryKey(),

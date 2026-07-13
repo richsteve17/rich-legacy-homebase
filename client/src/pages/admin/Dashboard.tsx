@@ -53,6 +53,28 @@ export default function AdminDashboard() {
             </a>
           </Link>
 
+          <Link href="/admin/family">
+            <a className="bg-card p-6 rounded-lg border border-border hover:border-accent transition">
+              <h3 className="text-lg font-bold text-accent mb-2">
+                {t("family.title")}
+              </h3>
+              <p className="text-foreground">
+                Post updates and answer support requests
+              </p>
+            </a>
+          </Link>
+
+          <Link href="/admin/streamers">
+            <a className="bg-card p-6 rounded-lg border border-border hover:border-accent transition">
+              <h3 className="text-lg font-bold text-accent mb-2">
+                {t("streamers.title")}
+              </h3>
+              <p className="text-foreground">
+                Invite streamers and manage the roster
+              </p>
+            </a>
+          </Link>
+
           <Link href="/admin/settings">
             <a className="bg-card p-6 rounded-lg border border-border hover:border-accent transition">
               <h3 className="text-lg font-bold text-accent mb-2">
