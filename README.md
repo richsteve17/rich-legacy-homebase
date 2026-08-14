@@ -1,69 +1,11 @@
-# rich-legacy-homebase
+# Agency Management Dashboard
 
 Agency management dashboard — recruitment, analytics, and data tracking for a streaming talent agency.
 
-## 🎯 Purpose
-This repository contains a web application or API service, a frontend user interface, automated test suites.
+## Getting started
 
-## 🛠️ Tech Stack
-- **Primary Language**: TypeScript
-- **Key Dependencies**: `@/_core`, `@/components`, `@/const`, `@/contexts`, `@/hooks`, `@/lib`, `@/pages`, `@aws-sdk/client-s3`, +94 more
-- **Testing**: Test suite included
-
-## 🚀 Entry Points
-- `server/_core/index.ts`
-- `client/src/App.tsx`
-
-## 🔑 Key Components
-- **Functions**: `appRouter`, `getDb`, `getUserById`, `getUserByEmail`, `createUser`
-
-## 📦 Installation
-```bash
-# Clone the repository
-git clone https://github.com/richsteve17/rich-legacy-homebase.git
-cd rich-legacy-homebase
-
-# Install dependencies
-npm install
-
-# Optional: build if needed
-npm run build
-```
-## 💡 Usage
-Start the development server:
-```bash
-# For Node.js / Express / Next.js
-npm start  # or npm run dev
-
-# For Python (FastAPI / Flask)
-uvicorn main:app --reload  # or python app.py
-```
-The application will be accessible locally.
-
-## ⚙️ Configuration
-- `package.json` — Node.js project metadata and dependencies
-- `tsconfig.json` — TypeScript compiler configuration
-
-## 📚 Examples
-See source code for detailed method signatures and inline documentation.
-
-Key function calls:
-- `appRouter(...)`
-- `getDb(...)`
-- `getUserById(...)`
-
-## 🤝 Contributing
-Contributions are welcome! Please open an issue or submit a pull request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-- Built for [rich-legacy-homebase](https://github.com/richsteve17/rich-legacy-homebase).
-- Generated with ❤️ using custom code-aware documentation tools.
+1. Copy `.env.example` to `.env` and fill in `DATABASE_URL` and `JWT_SECRET`.
+2. Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` to seed an admin account on first boot.
+3. Run migrations: `pnpm drizzle-kit migrate`
+4. Start the app: `pnpm dev`
+5. Sign in at `/admin/login` with the seeded admin credentials.
